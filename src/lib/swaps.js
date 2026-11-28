@@ -81,13 +81,14 @@ function showAtOnce(storeId, change) {
 function swappedLine(suggestion, quantity) {
   const alt = suggestion.alternative;
   return (line) => {
-    const qty = line.quantityValue ?? quantity;
+    const packages = alt.packages ?? 1;
+    const qty = line.available ? line.quantityValue ?? quantity : (quantity ?? line.quantityValue) * packages;
     if (!qty) return line;
     const lineTotal = money(alt.price * qty);
     const shown = {
       slug: line.slug, productSlug: alt.slug, name: alt.name, brand: alt.brand, sizeLabel: alt.sizeLabel, image: alt.image,
       category: alt.category, quantityValue: qty, price: alt.price, lineTotal, available: true, substituted: false,
-      requestedSize: null,
+      requestedSize: line.requestedSize ?? null, packages,
     };
     if (!line.available) return { ...shown, replaced: true };
     const from = line.swappedFrom ?? {
