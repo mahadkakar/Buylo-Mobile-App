@@ -11,6 +11,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useComparisonStore } from "../../store/comparisonStore";
 import { useBasketStore } from "../../store/basketStore";
 import { addReplacements, swapWithUndo, undoSwaps, useKeepComparisonFresh } from "../../lib/swaps";
+import { matchedNote, packagesText } from "../../lib/amounts";
 import { useSuggestions } from "../../api/suggestions";
 import { usePreferencesStore } from "../../store/preferencesStore";
 import { ProductImage } from "../../components/ProductImage";
@@ -169,8 +170,10 @@ export default function RetailerBasketDetail() {
               onPress={() => router.push(`/product/${line.productSlug ?? line.slug}`)}
               note={
                 line.swappedFrom
-                  ? `Instead of ${line.swappedFrom.brand || line.swappedFrom.name}`
-                  : line.substituted
+                  ? [`Instead of ${line.swappedFrom.brand || line.swappedFrom.name}`, matchedNote(line)].filter(Boolean).join(", ")
+                  : matchedNote(line)
+                    ? matchedNote(line)
+                    : line.substituted
                     ? line.requestedSize ? `Different size, you picked ${line.requestedSize}` : "Different size"
                     : null
               }
@@ -260,7 +263,7 @@ function SwapOffer({ suggestion, onSwap, swapping }) {
         </Text>
         <Text className="font-sans-bold text-[13px] text-ink" numberOfLines={1}>{alt.name}</Text>
         <Text className="font-sans-semibold text-accent" style={{ fontSize: 11.5 }} numberOfLines={1}>
-          {[alt.brand, alt.sizeLabel].filter(Boolean).join(" · ")}  ·  ${alt.price.toFixed(2)}
+          {[alt.brand, packagesText(alt.packages, alt.sizeLabel)].filter(Boolean).join(" · ")}  ·  {alt.packages > 1 ? `${alt.packages} × ` : ""}${alt.price.toFixed(2)}
         </Text>
       </View>
       <Pressable
