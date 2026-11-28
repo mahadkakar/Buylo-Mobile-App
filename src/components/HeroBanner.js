@@ -21,7 +21,6 @@ export function HeroBanner({ title, subtitle, cta, onPress }) {
           <Pressable
             onPress={onPress}
             className="self-start bg-accent rounded-full px-5 py-3 mt-4 active:opacity-90"
-            style={{ borderWidth: 1.5, borderColor: "rgba(255,255,255,0.85)" }}
           >
             <Text className="font-sans-bold text-[13.5px] text-white">{cta}</Text>
           </Pressable>
