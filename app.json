@@ -18,7 +18,7 @@
     "android": {
       "package": "com.basketcompare.app",
       "adaptiveIcon": {
-        "backgroundColor": "#0A0A1F",
+        "backgroundColor": "#FFFFFF",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
@@ -32,7 +32,7 @@
       "expo-status-bar",
       "expo-secure-store",
       "expo-font",
-      ["expo-splash-screen", { "backgroundColor": "#0A0A1F", "image": "./assets/splash-icon.png", "imageWidth": 220 }],
+      ["expo-splash-screen", { "backgroundColor": "#FFFFFF", "image": "./assets/splash-icon.png", "imageWidth": 220 }],
       "expo-apple-authentication",
       [
         "expo-location",

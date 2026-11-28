@@ -4,8 +4,8 @@ export const colors = {
   muted: "#5B5D6E",
   surface: "#FFFFFF",
   border: "#E4E4EE",
-  accent: "#4F46E5",
-  accentSoft: "#EAE9FC",
+  accent: "#00022E",
+  accentSoft: "#E6E7F0",
   savings: "#15803D",
   savingsSoft: "#E9FBEF",
 };

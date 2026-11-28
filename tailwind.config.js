@@ -10,8 +10,8 @@ module.exports = {
         surface: "#FFFFFF",
         border: "#E4E4EE",
         accent: {
-          DEFAULT: "#4F46E5",
-          soft: "#EAE9FC",
+          DEFAULT: "#00022E",
+          soft: "#E6E7F0",
         },
         savings: {
           DEFAULT: "#15803D",

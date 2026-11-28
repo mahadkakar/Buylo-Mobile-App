@@ -15,7 +15,7 @@ import Animated, {
 import { APP_NAME } from "../lib/brand";
 import { tapLight } from "../lib/haptics";
 
-const NAVY = "#0A0A1F";
+const BACKGROUND = "#FFFFFF";
 const RATIO = 771 / 927;
 const MARK_HEIGHT = 150;
 const MARK_WIDTH = MARK_HEIGHT * RATIO;
@@ -35,7 +35,7 @@ function Letter({ char, index, show }) {
     transform: [{ translateY: (1 - progress.value) * 22 }],
   }));
   return (
-    <Animated.Text style={[{ color: "#fff", fontFamily: "Manrope_800ExtraBold", fontSize: 44, letterSpacing: 0.5 }, style]}>
+    <Animated.Text style={[{ color: "#00022E", fontFamily: "Manrope_800ExtraBold", fontSize: 44, letterSpacing: 0.5 }, style]}>
       {char}
     </Animated.Text>
   );
@@ -111,7 +111,7 @@ export function BrandIntro() {
     <Animated.View
       pointerEvents="auto"
       style={[
-        { position: "absolute", top: 0, left: 0, width, height, backgroundColor: NAVY, alignItems: "center", justifyContent: "center", zIndex: 1000 },
+        { position: "absolute", top: 0, left: 0, width, height, backgroundColor: BACKGROUND, alignItems: "center", justifyContent: "center", zIndex: 1000 },
         overlayStyle,
       ]}
     >
@@ -121,7 +121,7 @@ export function BrandIntro() {
             {[[360, 0.07], [270, 0.1], [190, 0.16]].map(([size, alpha]) => (
               <View
                 key={size}
-                style={{ position: "absolute", width: size, height: size, borderRadius: size / 2, backgroundColor: `rgba(124, 92, 255, ${alpha})` }}
+                style={{ position: "absolute", width: size, height: size, borderRadius: size / 2, backgroundColor: `rgba(0, 2, 46, ${alpha})` }}
               />
             ))}
           </Animated.View>
@@ -141,7 +141,7 @@ export function BrandIntro() {
           ))}
         </View>
         <Animated.Text
-          style={[{ color: "#B9B6FF", fontFamily: "Manrope_600SemiBold", fontSize: 13, letterSpacing: 2.5, marginTop: 10, textTransform: "uppercase" }, taglineStyle]}
+          style={[{ color: "#5B5D6E", fontFamily: "Manrope_600SemiBold", fontSize: 13, letterSpacing: 2.5, marginTop: 10, textTransform: "uppercase" }, taglineStyle]}
         >
           Shop smarter. Save more.
         </Animated.Text>
