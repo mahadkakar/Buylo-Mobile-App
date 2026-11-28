@@ -11,6 +11,7 @@ import { useCanonicalProduct } from "../../api/products";
 import { RETAILER_META } from "../../constants/retailers";
 import { useBasketStore } from "../../store/basketStore";
 import { lineId } from "../../lib/itemSize";
+import { Stepper } from "../../components/Stepper";
 
 function compareValue(a, b) {
   if (a.unitPrice != null && b.unitPrice != null) return a.unitPrice - b.unitPrice;
@@ -43,6 +44,7 @@ export default function ProductDetail() {
   const addItem = useBasketStore((state) => state.addItem);
   const setListing = useBasketStore((state) => state.setListing);
   const removeItem = useBasketStore((state) => state.removeItem);
+  const updateQuantity = useBasketStore((state) => state.updateQuantity);
   const [selectedId, setSelectedId] = useState(null);
 
   const { data: product, isLoading, isError } = useCanonicalProduct(productId);
@@ -267,30 +269,34 @@ export default function ProductDetail() {
       </ScrollView>
 
       <View className="px-5" style={{ paddingBottom: Math.max(insets.bottom, 16) }}>
-        <Pressable hitSlop={{ top: 12, bottom: 12, left: 8, right: 8 }}
-          onPress={handleAdd}
-          disabled={inBasket && !selectionChanged}
-          className={`rounded-2xl py-4 items-center active:opacity-90 flex-row justify-center gap-2 ${
-            inBasket && !selectionChanged ? "bg-savings" : "bg-accent"
-          }`}
-        >
-          {inBasket && !selectionChanged ? (
-            <Check color="#fff" size={17} />
-          ) : selectionChanged ? (
-            <RefreshCw color="#fff" size={17} />
-          ) : (
-            <Plus color="#fff" size={17} />
-          )}
-          <Text className="font-sans-bold text-base text-white">
-            {inBasket && !selectionChanged
-              ? "In your basket"
-              : selectionChanged
-                ? "Update selection"
-                : lines.length > 0
-                  ? "Add this size to basket"
-                  : "Add to basket"}
-          </Text>
-        </Pressable>
+        {inBasket && !selectionChanged ? (
+          <View
+            className="flex-row items-center justify-between bg-white rounded-2xl pl-4 pr-2 py-2"
+            style={{ borderWidth: 1.5, borderColor: colors.border }}
+          >
+            <View className="flex-row items-center gap-2 flex-shrink">
+              <Check color={colors.savings} size={17} />
+              <Text className="font-sans-bold text-base text-ink" numberOfLines={1}>In your basket</Text>
+            </View>
+            <Stepper
+              quantity={existingItem.quantityValue}
+              label={product.name}
+              onIncrement={() => updateQuantity(lineId(existingItem), existingItem.quantityValue + 1)}
+              onDecrement={() => updateQuantity(lineId(existingItem), existingItem.quantityValue - 1)}
+            />
+          </View>
+        ) : (
+          <Pressable
+            hitSlop={{ top: 12, bottom: 12, left: 8, right: 8 }}
+            onPress={handleAdd}
+            className="rounded-2xl py-4 items-center active:opacity-90 flex-row justify-center gap-2 bg-accent"
+          >
+            {selectionChanged ? <RefreshCw color="#fff" size={17} /> : <Plus color="#fff" size={17} />}
+            <Text className="font-sans-bold text-base text-white">
+              {selectionChanged ? "Update selection" : lines.length > 0 ? "Add this size to basket" : "Add to basket"}
+            </Text>
+          </Pressable>
+        )}
         {inBasket ? (
           <Pressable
             hitSlop={{ top: 8, bottom: 8, left: 24, right: 24 }}
