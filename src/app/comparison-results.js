@@ -14,7 +14,7 @@ import { fetchComparison } from "../api/comparison";
 import { useSuggestions } from "../api/suggestions";
 import { CountUpMoney, PressableScale, Reveal } from "../components/motion";
 import { tapSuccess } from "../lib/haptics";
-import { addReplacements, swapWithUndo, useKeepComparisonFresh } from "../lib/swaps";
+import { addReplacements, autoReplace, isReplacedLine, pendingAutoReplacements, swapWithUndo, useKeepComparisonFresh } from "../lib/swaps";
 import { isOutOfCoverage } from "../lib/location";
 
 export default function ComparisonResults() {
@@ -46,6 +46,16 @@ export default function ComparisonResults() {
 
   const { data: rawSuggestionData, isPlaceholderData } = useSuggestions(items, location, status === "ready");
   const suggestionData = isPlaceholderData ? undefined : rawSuggestionData;
+
+  const autoReplacedRef = useRef("");
+  useEffect(() => {
+    if (status !== "ready" || refreshing || !results || !suggestionData) return;
+    const pending = pendingAutoReplacements(results, suggestionData.retailers ?? [], items);
+    const key = pending.map((p) => `${p.store.id}:${p.replacements.map((r) => r.slug).join(",")}`).join("|");
+    if (!key || key === autoReplacedRef.current) return;
+    autoReplacedRef.current = key;
+    autoReplace(pending, queryClient);
+  }, [status, refreshing, results, suggestionData, items]);
 
   if (status === "idle") {
     return (
@@ -198,6 +208,8 @@ export default function ComparisonResults() {
           const pendingReplacements =
             store.unavailableCount > 0 ? (storeSuggestions?.replacements ?? []).filter((r) => missingSlugs.has(r.slug)) : [];
           const allUnavailable = noneFound && pendingReplacements.length === 0;
+          const replacedCount = (store.lines ?? []).filter(isReplacedLine).length;
+          const brandSwapCount = (store.lines ?? []).filter((line) => line.swappedFrom && !isReplacedLine(line)).length;
           const isBest = store.id === best.id && !noneFound;
           const isCheapest = isBest && isExact(store);
           const swapSavings = store.swapSavings ?? 0;
@@ -230,9 +242,14 @@ export default function ComparisonResults() {
                     {pendingReplacements.length} replacement{pendingReplacements.length === 1 ? "" : "s"} available
                   </Text>
                 )}
-                {store.swapCount > 0 && (
+                {replacedCount > 0 && (
                   <Text className="font-sans-semibold mt-1" style={{ fontSize: 11, color: colors.savings }}>
-                    {store.swapCount} brand swap{store.swapCount === 1 ? "" : "s"} applied
+                    {replacedCount} missing item{replacedCount === 1 ? "" : "s"} replaced
+                  </Text>
+                )}
+                {brandSwapCount > 0 && (
+                  <Text className="font-sans-semibold mt-1" style={{ fontSize: 11, color: colors.savings }}>
+                    {brandSwapCount} brand swap{brandSwapCount === 1 ? "" : "s"} applied
                   </Text>
                 )}
                 {isCheapest && (

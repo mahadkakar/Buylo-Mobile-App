@@ -55,6 +55,10 @@ export function useKeepComparisonFresh() {
 
 const money = (n) => Math.round(n * 100) / 100;
 
+export function isReplacedLine(line) {
+  return Boolean(line.replaced || (line.swappedFrom && line.swappedFrom.price == null));
+}
+
 function recount(store) {
   const available = store.lines.filter((line) => line.available);
   const swapped = available.filter((line) => line.swappedFrom);
@@ -85,7 +89,7 @@ function swappedLine(suggestion, quantity) {
       category: alt.category, quantityValue: qty, price: alt.price, lineTotal, available: true, substituted: false,
       requestedSize: null,
     };
-    if (!line.available) return shown;
+    if (!line.available) return { ...shown, replaced: true };
     const from = line.swappedFrom ?? {
       name: line.name, brand: line.brand, sizeLabel: line.sizeLabel, price: line.price, lineTotal: line.lineTotal,
     };
@@ -132,8 +136,17 @@ export function applySwaps(suggestions, store, queryClient) {
   scheduleComparison(queryClient);
 }
 
+function declineIfReplacement(slugs, storeId) {
+  const { items, declineReplacement } = useBasketStore.getState();
+  slugs.forEach((slug) => {
+    const item = items.find((i) => lineId(i) === slug);
+    if (item?.storeSwaps?.[storeId]?.replacement) declineReplacement(slug, storeId);
+  });
+}
+
 export function undoSwaps(slugs, storeId, queryClient) {
   const { clearStoreSwap } = useBasketStore.getState();
+  declineIfReplacement(slugs, storeId);
   showUndo(slugs, storeId);
   slugs.forEach((slug) => clearStoreSwap(slug, storeId));
   scheduleComparison(queryClient);
@@ -165,10 +178,51 @@ export function addReplacements(replacements, store, queryClient) {
     {
       label: "Undo",
       onPress: () => {
+        declineIfReplacement(replacements.map((r) => r.slug), store.id);
         showUndo(replacements.map((r) => r.slug), store.id);
         replacements.forEach((r) => clearStoreSwap(r.slug, store.id));
         scheduleComparison(queryClient);
       },
     }
   );
+}
+
+export function pendingAutoReplacements(results, suggestionStores, items) {
+  const byId = Object.fromEntries(items.map((item) => [lineId(item), item]));
+  return (results ?? [])
+    .map((store) => {
+      const offers = suggestionStores.find((r) => r.id === store.id)?.replacements ?? [];
+      const missing = new Set((store.lines ?? []).filter((line) => !line.available).map((line) => line.slug));
+      const replacements = offers.filter((r) => {
+        const item = byId[r.slug];
+        return item && missing.has(r.slug) && !item.storeSwaps?.[store.id] && !item.declinedReplacements?.[store.id];
+      });
+      return { store: { id: store.id, name: store.name }, replacements };
+    })
+    .filter((entry) => entry.replacements.length > 0);
+}
+
+export function autoReplace(pending, queryClient) {
+  if (pending.length === 0) return;
+  const { setStoreSwap, clearStoreSwap } = useBasketStore.getState();
+  pending.forEach(({ store, replacements }) => {
+    showSwaps(replacements, store.id);
+    replacements.forEach((r) => setStoreSwap(r.slug, store.id, storeSwapFor(r, store)));
+  });
+  scheduleComparison(queryClient);
+  const count = pending.reduce((sum, entry) => sum + entry.replacements.length, 0);
+  const where = pending.length === 1 ? pending[0].store.name : `${pending.length} stores`;
+  showToast(count === 1 ? `Replaced 1 missing item at ${where}` : `Replaced ${count} missing items at ${where}`, {
+    label: "Undo",
+    onPress: () => {
+      pending.forEach(({ store, replacements }) => {
+        const slugs = replacements.map((r) => r.slug);
+        declineIfReplacement(slugs, store.id);
+        showUndo(slugs, store.id);
+        slugs.forEach((slug) => clearStoreSwap(slug, store.id));
+      });
+      scheduleComparison(queryClient);
+      tapSuccess();
+    },
+  });
 }

@@ -62,6 +62,15 @@ export const useBasketStore = create(
       }),
     })),
 
+  declineReplacement: (id, storeId) =>
+    set((state) => ({
+      items: state.items.map((i) =>
+        lineId(i) === id && !i.declinedReplacements?.[storeId]
+          ? { ...i, declinedReplacements: { ...(i.declinedReplacements ?? {}), [storeId]: true } }
+          : i
+      ),
+    })),
+
   keepOriginal: (id, storeId, alternativeSlug) =>
     set((state) => ({
       items: state.items.map((i) => {
