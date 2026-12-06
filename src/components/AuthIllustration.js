@@ -2,8 +2,8 @@ import Svg, { Circle, Ellipse, G, Path, Rect } from "react-native-svg";
 
 import { colors } from "../theme/colors";
 
-const BLOB = "#EEEFF4";
-const CARD = "#C4C6D6";
+const BLOB = "#EEF0FD";
+const CARD = "#B9C2F7";
 const SKIN = "#F2B79B";
 const SUIT = "#3F57D8";
 const SUIT_DARK = "#2E43B4";
