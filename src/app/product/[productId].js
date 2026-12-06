@@ -12,6 +12,7 @@ import { RETAILER_META } from "../../constants/retailers";
 import { useBasketStore } from "../../store/basketStore";
 import { lineId } from "../../lib/itemSize";
 import { Stepper } from "../../components/Stepper";
+import { weightRangeNote } from "../../lib/amounts";
 
 function compareValue(a, b) {
   if (a.unitPrice != null && b.unitPrice != null) return a.unitPrice - b.unitPrice;
@@ -235,6 +236,11 @@ export default function ProductDetail() {
                     {[listing.brand, listing.sizeLabel].filter(Boolean).join(" · ")}
                     {listing.locationCount > 1 ? ` · ${listing.locationCount} stores` : ""}
                   </Text>
+                  {weightRangeNote(listing.sizeLabel, listing.retailer) && (
+                    <Text className="font-sans-medium text-muted mt-0.5" style={{ fontSize: 10, lineHeight: 14 }}>
+                      {weightRangeNote(listing.sizeLabel, listing.retailer)}
+                    </Text>
+                  )}
                   {isCheapest && (
                     <View className="self-start bg-savings rounded-full px-1.5 py-0.5 mt-1">
                       <Text className="font-sans-bold text-white uppercase" style={{ fontSize: 9, letterSpacing: 0.3 }}>
