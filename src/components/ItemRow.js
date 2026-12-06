@@ -41,7 +41,7 @@ export function ItemRow({ index = 0, image, category, name, brand, size, price, 
             <Text className="font-sans-semibold text-accent" style={{ fontSize: 12 }} numberOfLines={1}>{detail}</Text>
           ) : null}
           {note ? (
-            <Text className="font-sans-semibold" style={{ fontSize: 11, color: colors.savings }} numberOfLines={1}>{note}</Text>
+            <Text className="font-sans-semibold" style={{ fontSize: 11, color: colors.savings }} numberOfLines={2}>{note}</Text>
           ) : null}
         </View>
         <View className="flex-row items-center justify-between mt-2">

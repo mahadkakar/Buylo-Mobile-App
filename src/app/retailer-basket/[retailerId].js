@@ -11,7 +11,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useComparisonStore } from "../../store/comparisonStore";
 import { useBasketStore } from "../../store/basketStore";
 import { addReplacements, swapWithUndo, undoSwaps, useKeepComparisonFresh } from "../../lib/swaps";
-import { matchedNote, packagesText } from "../../lib/amounts";
+import { matchedNote, packagesText, shortWeightRangeNote } from "../../lib/amounts";
 import { useSuggestions } from "../../api/suggestions";
 import { usePreferencesStore } from "../../store/preferencesStore";
 import { ProductImage } from "../../components/ProductImage";
@@ -169,13 +169,16 @@ export default function RetailerBasketDetail() {
               price={line.price}
               onPress={() => router.push(`/product/${line.productSlug ?? line.slug}`)}
               note={
-                line.swappedFrom
-                  ? [`Instead of ${line.swappedFrom.brand || line.swappedFrom.name}`, matchedNote(line)].filter(Boolean).join(", ")
-                  : matchedNote(line)
-                    ? matchedNote(line)
-                    : line.substituted
-                    ? line.requestedSize ? `Different size, you picked ${line.requestedSize}` : "Different size"
-                    : null
+                [
+                  line.swappedFrom
+                    ? [`Instead of ${line.swappedFrom.brand || line.swappedFrom.name}`, matchedNote(line)].filter(Boolean).join(", ")
+                    : matchedNote(line)
+                      ? matchedNote(line)
+                      : line.substituted
+                      ? line.requestedSize ? `Different size, you picked ${line.requestedSize}` : "Different size"
+                      : null,
+                  shortWeightRangeNote(line.sizeLabel),
+                ].filter(Boolean).join(". ") || null
               }
             >
               <View className="items-end">
