@@ -149,10 +149,18 @@ export default function RetailerBasketDetail() {
         )}
 
         {store.substitutionCount > 0 && (
-          <View className="rounded-2xl px-4 py-3.5" style={{ backgroundColor: "#FEF3E2" }}>
+          <View className="rounded-2xl px-4 py-3.5" style={{ backgroundColor: "#FEF3E2", gap: 4 }}>
             <Text className="font-sans-medium text-xs leading-5" style={{ color: "#B45309" }}>
-              {store.substitutionCount} item{store.substitutionCount === 1 ? "" : "s"} priced in a different size.
+              {store.substitutionCount} item{store.substitutionCount === 1 ? "" : "s"} priced in a different size:
             </Text>
+            {store.lines
+              .filter((line) => line.available && line.substituted)
+              .map((line) => (
+                <Text key={line.slug} className="font-sans-bold text-xs leading-5" style={{ color: "#B45309" }}>
+                  {[line.brand, line.name].filter(Boolean).join(" ")}
+                  {line.requestedSize ? ` (${line.sizeLabel} instead of ${line.requestedSize})` : line.sizeLabel ? ` (${line.sizeLabel})` : ""}
+                </Text>
+              ))}
           </View>
         )}
 
