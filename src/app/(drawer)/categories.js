@@ -18,8 +18,8 @@ import { useDeferredReady } from "../../lib/useDeferredReady";
 import { ignoreParentRenders } from "../../lib/ignoreParentRenders";
 
 const SORTS = ["Best Price", "Name A to Z"];
-const STORE_FILTERS = ["All Nearby", "Food Basics", "Walmart", "Metro"];
-const STORE_SLUGS = { "Food Basics": "food-basics", Walmart: "walmart", Metro: "metro" };
+const STORE_FILTERS = ["All Nearby", "Food Basics", "Walmart", "Metro", "Loblaws"];
+const STORE_SLUGS = { "Food Basics": "food-basics", Walmart: "walmart", Metro: "metro", Loblaws: "loblaws" };
 
 const SCREEN_PADDING = 20;
 const GRID_GAP = 14;
